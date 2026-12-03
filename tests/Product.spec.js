@@ -353,3 +353,211 @@ test('Verify removing product from cart on inventory page', async ({ page }) => 
     console.log('Product successfully removed from inventory page');
 
 });
+
+test('Verify adding multiple products to cart', async ({ page }) => {
+
+     await page.goto('https://www.saucedemo.com/');
+
+    await page.getByPlaceholder('Username').fill('standard_user');
+    await page.getByPlaceholder('Password').fill('secret_sauce');
+
+    await page.getByRole('button', { name: 'Login' }).click();
+
+    await expect(page).toHaveURL(/inventory.html/);
+
+    const firstProduct = page.locator('.inventory_item');
+    const cartBtn = firstProduct.locator('.btn_inventory');
+
+    for(let i=0;i<3;i++){
+      const cartBtn=  firstProduct.nth(i).locator('.btn_inventory')
+     await cartBtn.click()
+     await expect(cartBtn).toHaveText('Remove')
+    }
+     const inventory = page.locator('.shopping_cart_badge');
+
+    await expect(inventory).toHaveText('3');
+
+    console.log('Three products successfully added to cart');
+
+})
+
+test('Verify removing one product from multiple products in cart', async ({ page }) => {
+
+    await page.goto('https://www.saucedemo.com/');
+
+    await page.getByPlaceholder('Username').fill('standard_user');
+    await page.getByPlaceholder('Password').fill('secret_sauce');
+
+    await page.getByRole('button', { name: 'Login' }).click();
+
+    await expect(page).toHaveURL(/inventory.html/);
+
+    const firstProduct = page.locator('.inventory_item');
+
+    for(let i=0;i<3;i++){
+      const cartBtn=  firstProduct.nth(i).locator('.btn_inventory')
+     await cartBtn.click()
+     await expect(cartBtn).toHaveText('Remove')
+    }
+     const inventory = page.locator('.shopping_cart_badge');
+
+    await expect(inventory).toHaveText('3');
+    // to remove product
+    const products= firstProduct.first().locator('.btn_inventory')
+    await products.click()
+    await expect(products).toHaveText('Add to cart');
+    await expect(inventory).toHaveText('2');
+
+})
+
+test('Verify product details in cart page', async ({ page }) => {
+
+     await page.goto('https://www.saucedemo.com/');
+
+    await page.getByPlaceholder('Username').fill('standard_user');
+    await page.getByPlaceholder('Password').fill('secret_sauce');
+
+    await page.getByRole('button', { name: 'Login' }).click();
+
+    await expect(page).toHaveURL(/inventory.html/);
+
+    const firstProduct=  page.locator('.inventory_item').first()
+    
+    const productName = await firstProduct.locator('.inventory_item_name').textContent();
+    const cartBtn=await firstProduct.locator('.btn_inventory')
+     await cartBtn.click()
+    
+     await expect(cartBtn).toHaveText('Remove')
+     const inventory = page.locator('.shopping_cart_badge').click();
+     await expect (page).toHaveURL("https://www.saucedemo.com/cart.html")
+     const product=page.locator('.cart_list .inventory_item_name')
+     await expect (product).toHaveText(productName.trim())
+     console.log("PRoduct name displayed in cart details")
+})
+
+test('Verify product quantity in cart', async ({ page }) => {
+     await page.goto('https://www.saucedemo.com/');
+
+    await page.getByPlaceholder('Username').fill('standard_user');
+    await page.getByPlaceholder('Password').fill('secret_sauce');
+
+    await page.getByRole('button', { name: 'Login' }).click();
+
+    await expect(page).toHaveURL(/inventory.html/);
+
+    const firstProduct=  page.locator('.inventory_item').first()
+    
+    const productName = await firstProduct.locator('.inventory_item_name').textContent();
+    const cartBtn=await firstProduct.locator('.btn_inventory')
+     await cartBtn.click()
+    
+     await expect(cartBtn).toHaveText('Remove')
+     const inventory = page.locator('.shopping_cart_badge').click();
+     await expect (page).toHaveURL("https://www.saucedemo.com/cart.html")
+      //const product=page.locator('.cart_item').first()
+      const quantity=page.locator('.cart_quantity')
+      await expect(quantity).toHaveText('1')
+      console.log("product quantity has displayed in cart")
+})
+
+test('Verify product price in cart', async ({ page }) => {
+     await page.goto('https://www.saucedemo.com/');
+
+    await page.getByPlaceholder('Username').fill('standard_user');
+    await page.getByPlaceholder('Password').fill('secret_sauce');
+
+    await page.getByRole('button', { name: 'Login' }).click();
+
+    await expect(page).toHaveURL(/inventory.html/);
+
+    const firstProduct=  page.locator('.inventory_item').first()
+    
+    const productPrice = await firstProduct.locator('.inventory_item_price').textContent();
+    const cartBtn=await firstProduct.locator('.btn_inventory')
+     await cartBtn.click()
+    
+     await expect(cartBtn).toHaveText('Remove')
+     const inventory = page.locator('.shopping_cart_badge').click();
+     await expect (page).toHaveURL("https://www.saucedemo.com/cart.html")
+     const product=page.locator('.cart_item .inventory_item_price')
+     await expect (product).toHaveText(productPrice.trim())
+     console.log("PRoduct price displayed in cart details")
+
+})
+
+test('Verify continue shopping button in cart page', async ({ page }) => {
+     await page.goto('https://www.saucedemo.com/');
+
+    await page.getByPlaceholder('Username').fill('standard_user');
+    await page.getByPlaceholder('Password').fill('secret_sauce');
+
+    await page.getByRole('button', { name: 'Login' }).click();
+
+    await expect(page).toHaveURL(/inventory.html/);
+
+    const firstProduct=  page.locator('.inventory_item').first()
+    const cartBtn=await firstProduct.locator('.btn_inventory')
+     await cartBtn.click()
+    
+     await expect(cartBtn).toHaveText('Remove')
+     const inventory = page.locator('.shopping_cart_badge').click();
+     await expect (page).toHaveURL("https://www.saucedemo.com/cart.html")
+     await page.locator('#continue-shopping').click();
+     await expect(page).toHaveURL(/inventory.html/)
+
+})
+
+// 
+test('Verify checkout button navigation', async ({ page }) => {
+
+    await page.goto('https://www.saucedemo.com/');
+
+    await page.getByPlaceholder('Username').fill('standard_user');
+    await page.getByPlaceholder('Password').fill('secret_sauce');
+
+    await page.getByRole('button', { name: 'Login' }).click();
+
+    await expect(page).toHaveURL(/inventory.html/);
+
+    const firstProduct=  page.locator('.inventory_item').first()
+    const cartBtn=await firstProduct.locator('.btn_inventory')
+     await cartBtn.click()
+    
+     await expect(cartBtn).toHaveText('Remove')
+     const inventory = page.locator('.shopping_cart_badge').click();
+     await expect (page).toHaveURL("https://www.saucedemo.com/cart.html")
+      await page.locator('#checkout').click();
+     await expect(page).toHaveURL(/checkout-step-one.html/)
+     await expect((page).locator('.title')).toHaveText("Checkout: Your Information")
+     console.log("passed")
+
+})
+
+test('Verify checkout form validation with empty fields', async ({ page }) => {
+    
+    await page.goto('https://www.saucedemo.com/');
+
+    await page.getByPlaceholder('Username').fill('standard_user');
+    await page.getByPlaceholder('Password').fill('secret_sauce');
+
+    await page.getByRole('button', { name: 'Login' }).click();
+
+    await expect(page).toHaveURL(/inventory.html/);
+
+    const firstProduct=  page.locator('.inventory_item').first()
+    const cartBtn=await firstProduct.locator('.btn_inventory')
+     await cartBtn.click()
+    
+     await expect(cartBtn).toHaveText('Remove')
+     const inventory = page.locator('.shopping_cart_badge').click();
+     await expect (page).toHaveURL("https://www.saucedemo.com/cart.html")
+      await page.locator('#checkout').click();
+     await expect(page).toHaveURL(/checkout-step-one.html/)
+     await page.getByRole('button', { name: 'Continue'}).click();
+     // verify the error message
+    
+    const errorMessage= page.locator('[data-test="error"]');
+    await expect(errorMessage).toBeVisible()
+await expect(errorMessage).toHaveText("Error: First Name is required")
+  console.log('Checkout empty-field validation verified');
+})
